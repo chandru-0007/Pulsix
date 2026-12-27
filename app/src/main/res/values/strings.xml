@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Pulsix</string>
+    <string name="accessibility_service_description">Remaps wired headphone buttons (Play/Pause, Volume Up, Volume Down) while keeping your phone\'s built-in physical buttons and call controls normal.</string>
+</resources>
