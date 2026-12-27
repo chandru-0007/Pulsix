@@ -377,3 +377,22 @@ Applied the wide geometric `@font/pulsix_display` font to `PULSIX` and `PULSIX S
 
 ### Summary & Response Overview
 Explained the purpose and exact mechanics of the `Test & Calibrate` tab, `Safety & Timing` tab, and `DEDICATED NEXT / PREV KEYS` panel in the `Buttons` tab.
+
+---
+
+## Entry 20 — 2026-12-27 23:58 IST
+
+### User Prompt
+> push into git hub and (remove the before apk version) use this apk as version one
+
+### Work Done
+- **README Sync & Repo Commit/Push (`main`):**
+  - Updated `README.md` (`Architecture & Key Files` and `Phone Setup Guide`) to match the 3-tab Pulsix Studio, bottom-sheet picker (`ButtonEditBottomSheet.java`, `ButtonActionPickerHelper.java`), and sticky `Save Changes` flow.
+  - Committed all 51 updated/added source, UI, font, mipmap, vector icon, README, and log files to `main` (`b21695f`) and pushed to `https://github.com/chandru-0007/Pulsix.git`.
+- **Replaced Previous `v1.0` Release & Uploaded New APK as `v1.0`:**
+  - Deleted the previous `v1.0` GitHub release (`sha256:cfce46d3...`, `13,399,703` bytes) and removed its remote `v1.0` tag via `gh release delete v1.0 --cleanup-tag -y`.
+  - Ran `.\gradlew.bat testDebugUnitTest assembleDebug` (`BUILD SUCCESSFUL in 17s`, **14/14** unit tests passing: `ButtonGestureDetectorTest`: 5, `ExampleUnitTest`: 1, `HeadphoneDeviceClassifierTest`: 8; 0 failures, 0 skipped), verified `app-debug.apk` (`12,489,408` bytes, `sha256:87ca7c5fbdf71455305f52adf7fc4b3f535dc17aadbf031cccaef717bedfe3be`).
+  - Published fresh GitHub Release `v1.0` (`https://github.com/chandru-0007/Pulsix/releases/tag/v1.0`) targeting `main` (`b21695f`) with `Pulsix-v1.0.apk` matching the exact verified size and SHA-256 (`https://github.com/chandru-0007/Pulsix/releases/download/v1.0/Pulsix-v1.0.apk`), and verified only one release (`v1.0`) exists via `gh release list`.
+
+### Summary & Response Overview
+Pushed the updated monochrome UI, `@font/pulsix_display` typography, custom black/green-dot logo, and `README.md` to GitHub `main` (`b21695f`), removed the old `v1.0` APK release, and published the newly verified APK as the sole `Pulsix v1.0` release.
