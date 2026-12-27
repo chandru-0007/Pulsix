@@ -57,8 +57,10 @@ Customize **Single Press**, **Double Press**, **Triple Press**, and **Long Press
 
 ```text
 app/src/main/java/com/pulsix/app/
-├── MainActivity.java                 # Live status dashboard (wired audio, services, battery, summary)
-├── ConfigureActivity.java            # Gesture customizer, presets, app picker, calibration & tester
+├── MainActivity.java                 # Home dashboard (hero status, 3-button overview, setup checklist)
+├── ConfigureActivity.java            # 3-tab Pulsix Studio (Buttons, Test & Calibrate, Safety & Timing)
+├── ButtonEditBottomSheet.java        # Action picker bottom sheet with instant Test Action
+├── ButtonActionPickerHelper.java     # Shared action formatting, picker & app launcher selector
 ├── PulsixAccessibilityService.java   # Key-event interception, filtering & gesture routing
 ├── PulsixNotificationListener.java   # NotificationListenerService for MediaSessionManager access
 ├── HeadphoneDeviceClassifier.java    # OEM-agnostic wired headphone vs. built-in button classifier
@@ -117,7 +119,7 @@ The generated APK will be output at `app/build/outputs/apk/debug/app-debug.apk`.
 1. Install the APK on your Android phone (or deploy directly from Android Studio).
 2. Open **Pulsix** and tap **Enable** next to **Button Control Service** to turn on **Pulsix Button Control** in Accessibility Settings. *(On Android 13+ sideloaded APKs, if the toggle is restricted, go to Phone Settings → Apps → Pulsix → `⋮` menu → **Allow restricted settings** first.)*
 3. *(Optional)* Enable **Media Player Access** for Repeat/Shuffle/Restart and set Battery to **Unrestricted**.
-4. Plug in your wired headphones, tap **Customize Headphone Buttons**, pick a preset or tap any gesture row to assign your actions, and verify everything in the **Live Tester & Calibration** section.
+4. Plug in your wired headphones, tap **Customize Buttons**, pick a preset or tap any gesture row to assign actions, tap **Save Changes**, and verify everything in the **Test & Calibrate** tab.
 
 > **Android OS Note:** By Android security design, global `AccessibilityService` key filtering works while the display is awake/on; when the screen is completely off, some OEM Android builds restrict intercepting Volume keys from user-space accessibility services.
 

@@ -113,3 +113,267 @@ Published GitHub Release `v1.0` (`Pulsix-v1.0.apk`) and added a direct 1-click *
 ### Summary & Response Overview
 Redesigned **Pulsix** with a true pitch-black (`#000000`) OLED aesthetic featuring an interactive 3-button inline remote visualizer on Home and a 3-tab Studio customizer, fixed edge-to-edge, button-height, switch-row, and gesture-row text overlap issues, verified across all screens on the `Pixel_8` emulator, and updated both GitHub `main` and the `v1.0` APK download release.
 
+---
+
+## Entry 5 — 2026-12-27 17:46 IST
+
+### User Prompt
+> i tries using apk download this appears this  toubletroot  and solve this (dont push it in github )
+
+*(Attached screenshot showing Google Play Protect: "App blocked to protect your device — This app can request access to sensitive data. This can increase the risk of identity theft or financial fraud." with only a "Got it" button when opening `Pulsix-v1.0.apk` from `github.com`.)*
+
+### Root Cause Diagnosed
+- Opening an APK downloaded from Chrome/a browser (`github.com`) triggers **Google Play Protect Enhanced Fraud Protection**, which inspects `AndroidManifest.xml` during internet sideloading and **hard-blocks** installation (no "Install anyway" option) whenever an unverified sideloaded APK declares `BIND_ACCESSIBILITY_SERVICE` or `BIND_NOTIFICATION_LISTENER_SERVICE`.
+- `Pulsix` requires `BIND_ACCESSIBILITY_SERVICE` (`flagRequestFilterKeyEvents`) to globally intercept wired-headphone Volume Up/Down and Play/Pause buttons while leaving the phone's built-in side volume buttons untouched.
+
+### Work Done (Local Only — Not Pushed to GitHub)
+- Tightened `app/src/main/res/xml/pulsix_accessibility_service.xml` to follow least-privilege configuration:
+  - Replaced `android:accessibilityEventTypes="typeAllMask"` with `android:accessibilityEventTypes="typeWindowStateChanged"`.
+  - Explicitly set `android:canRetrieveWindowContent="false"`.
+- Rebuilt local debug APK (`app/build/outputs/apk/debug/app-debug.apk`) and verified all 14 unit tests pass via `.\gradlew.bat testDebugUnitTest assembleDebug`.
+- Checked `adb devices -l` (no USB device attached yet) and documented the sanctioned installation methods (USB/ADB `adb install` or temporarily toggling Play Protect scan in Play Store + Android 13+ Restricted Settings unlock).
+
+### Summary & Response Overview
+Diagnosed the Google Play Protect Enhanced Fraud Protection block on browser-sideloaded APKs declaring Accessibility/Notification Listener permissions, tightened the local `pulsix_accessibility_service.xml` privilege scope without pushing to GitHub, verified tests/build, and provided step-by-step installation instructions (ADB/Android Studio or Play Protect settings).
+
+---
+
+## Entry 6 — 2026-12-27 17:57 IST
+
+### User Prompt
+> i want publish the appp using github so everybuddy download that using googel or chrome so how i sove this problem
+
+### Work Done
+- Researched Google Play Protect Enhanced Fraud Protection behavior and official developer remedies for GitHub-hosted / browser-downloaded APKs declaring `BIND_ACCESSIBILITY_SERVICE` and `BIND_NOTIFICATION_LISTENER_SERVICE`.
+- Documented the complete resolution roadmap (without pushing to GitHub):
+  1. Switch from a debug-signed APK (`app-debug.apk`) to a properly keystore-signed Release APK (`assembleRelease`).
+  2. Submit the signed release APK + SHA-256 certificate fingerprint + GitHub release URL to the official Google Play Protect Appeals form (`https://support.google.com/googleplay/android-developer/contact/protectappeals`).
+  3. Understand the real platform constraint: in Enhanced Fraud Protection regions (including India), Google intentionally blocks unverified Chrome/browser installs of APKs containing Accessibility/NotificationListener permissions; publishing via Google Play Console (in addition to GitHub open-source) is the guaranteed zero-block path for non-technical Chrome/Android users, while GitHub Releases can document ADB/Play Protect steps and appeal status.
+
+### Summary & Response Overview
+Explained how to properly prepare a GitHub-published APK using a private release signing keystore, submit a Google Play Protect false-positive appeal, and why pairing GitHub open-source hosting with Google Play (or clear install guidance) is required when an app uses `BIND_ACCESSIBILITY_SERVICE`.
+
+---
+
+## Entry 7 — 2026-12-27 20:29 IST
+
+### User Prompt
+> i didnt understand that tell me what do for only i change the apk (and everything work normal like before do everything like before)  and that not block by google play store when download in github
+
+### Work Done
+- Clarified in plain language that no APK-only code change can preserve global wired-headphone Volume Up/Down remapping without `BIND_ACCESSIBILITY_SERVICE`, and Google Play Protect blocks Chrome/GitHub downloads of any APK declaring `BIND_ACCESSIBILITY_SERVICE` or `BIND_NOTIFICATION_LISTENER_SERVICE`.
+- Explained the exact tradeoffs and simple steps (signed Release APK + Google Play Protect appeal form vs. publishing via Google Play vs. why removing Accessibility would break Volume Up/Down customization).
+
+### Summary & Response Overview
+Gave a straightforward, jargon-free explanation of the Android/Play Protect limitation and the concrete paths forward without modifying or pushing code to GitHub.
+
+---
+
+## Entry 8 — 2026-12-27 20:33 IST
+
+### User Prompt
+> without vilating that rules can we build this app
+
+### Work Done
+- Verified Google Play Accessibility API rules (`isAccessibilityTool="false"`, `canRetrieveWindowContent="false"`, Prominent Disclosure & user consent, Play Console declaration) and Android's non-accessibility alternatives (`MediaSession` / `VolumeProviderCompat`).
+- Confirmed that **Pulsix** does **not** violate Google Play rules when declared accurately (`isAccessibilityTool="false"`, no screen reading, explicit user disclosure), and explained clearly why removing `AccessibilityService` (`VolumeProviderCompat`) cannot distinguish headphone vs. phone side volume buttons and gets overridden by Spotify/YouTube.
+
+### Summary & Response Overview
+Confirmed that Pulsix can be built and published legally without violating Google's Accessibility rules (by keeping `isAccessibilityTool="false"`, `canRetrieveWindowContent="false"`, prominent disclosure, a signed release build, and either Google Play submission or a Play Protect appeal), whereas removing Accessibility cannot preserve phone-button isolation across music apps.
+
+---
+
+## Entry 9 — 2026-12-27 20:50 IST
+
+### User Prompt
+> without this
+> Build a signed Release build (not app-debug.apk).
+> Either:
+> Publish via Google Play Console ... or
+> Host the signed Release APK on GitHub and submit it to Google's official Play Protect review form ...
+> i need like configure alrady done project to do not voilte the rules so the play store cant stop this and everyone can use this and one thing its achivee the same thing now should achieve after configure
+> just tell me can we do this
+
+### Work Done
+- Evaluated the exact constraint directly: no code or manifest configuration change was made, because achieving both requirements simultaneously is blocked at the Android OS / Google Play Protect level.
+- Recorded direct answer and rationale in `anti-gravity.md`.
+
+### Summary & Response Overview
+Directly answered **No** — achieving the exact same global wired-headphone Volume Up/Down remapping (with phone side-button protection) via a raw GitHub browser download without Google Play Console, a Play Protect appeal + signed release, or user-side ADB/Play Protect steps is not possible on Android.
+
+---
+
+## Entry 10 — 2026-12-27 20:52 IST
+
+### User Prompt
+> so if we remove the bind_acc_serivixe what we loss(only volum up and down)
+
+### Work Done
+- Verified Android 8+ `ACTION_MEDIA_BUTTON` and `MediaSession` routing behavior alongside Google Play Protect's Enhanced Fraud Protection triggers.
+- Listed the exact features lost if `BIND_ACCESSIBILITY_SERVICE` is removed (global Volume Up/Down remapping with phone button isolation, global Play/Pause customization while Spotify/YouTube Music hold `MediaSession`, and Accessibility global actions) and noted that `BIND_NOTIFICATION_LISTENER_SERVICE` also triggers Enhanced Fraud Protection on browser-sideloaded APKs.
+
+### Summary & Response Overview
+Clarified that removing `BIND_ACCESSIBILITY_SERVICE` loses more than Volume Up/Down — it also prevents customizing the Play/Pause button while Spotify/YouTube Music are active, loses Screenshot/Back/Home/Notifications actions, and does not clear Chrome's Play Protect block unless `BIND_NOTIFICATION_LISTENER_SERVICE` is also removed (which removes Repeat/Shuffle/Restart).
+
+---
+
+## Entry 11 — 2026-12-27 20:55 IST
+
+### User Prompt
+> any alternate way to successd this
+
+### Work Done
+- Verified real-world Android and open-source distribution alternatives (Google Play Store, Signed Release + Play Protect Appeal, F-Droid / ADB / WebADB USB installer, and standalone local-player architecture without Accessibility).
+- Updated `anti-gravity.md` with the practical tradeoffs for each path.
+
+### Summary & Response Overview
+Provided four viable alternative paths depending on the user's priority: (1) Google Play Store listing + GitHub open source for zero-block everyday installs, (2) Signed Release APK on GitHub + Play Protect appeal / F-Droid, (3) USB/ADB or WebADB installer for GitHub-only distribution with Play Protect intact, or (4) removing Accessibility/NotificationListener by turning Pulsix into a standalone local music player (works from Chrome without Play Protect block, but cannot remap buttons inside Spotify/YouTube).
+
+---
+
+## Entry 12 — 2026-12-27 21:01 IST
+
+### User Prompt
+> explain 2
+
+### Work Done
+- Verified `keytool` availability on this machine and laid out a step-by-step plain-language walkthrough of Option 2 (private `.jks` release keystore signing, building `assembleRelease`, extracting SHA-256 fingerprint, uploading to GitHub Releases, submitting the free Google Play Protect Appeals form, and F-Droid option + honest regional review caveat).
+
+### Summary & Response Overview
+Explained Option 2 in clear step-by-step detail without modifying code or pushing to GitHub, and offered to wire up the safe `local.properties`-backed `release` signing config when ready.
+
+---
+
+## Entry 13 — 2026-12-27 21:20 IST
+
+### User Prompt
+> okay is this okay for me we we did that finally and one Qution what happens when i update some thing and reupdate the apk
+
+### Work Done
+- Explained what happens during app updates for both Android installation and Google Play Protect:
+  1. Incrementing `versionCode` (and `versionName`) in `app/build.gradle.kts` while signing with the exact same `.jks` keystore allows seamless in-place updates that preserve all saved user button mappings and calibrations.
+  2. Changing the keystore breaks in-place updates (`package conflicts` error).
+  3. Explained how Play Protect treats updated APKs (same signing certificate fingerprint, new binary hash) and how keeping a consistent release asset name (`releases/latest/download/...`) makes the README download button automatically serve the latest version.
+
+### Summary & Response Overview
+Answered how Android in-place APK upgrades, signing certificates, saved settings persistence, GitHub `latest` download links, and Play Protect checks behave when releasing updated versions of Pulsix.
+
+---
+
+## Entry 14 — 2026-12-27 21:26 IST
+
+### User Prompt
+> *(Nothing Ear (2a)-inspired monochrome OLED UI specification across 6 pages: Home, Buttons Overview & Horizontal Schematic, Focused Single-Button Editor, Test & Calibrate, Safety & Timing, and Button Edit Bottom Sheet.)*
+
+### Work Done
+- **Monochrome OLED Design System (`colors.xml`, `themes.xml`, `values-night/themes.xml`, `color/switch_*.xml`, drawables):**
+  - Replaced periwinkle/indigo accents with a crisp Nothing-inspired monochrome palette: `#000000` OLED background, `#111113` cards with `1dp` `#26262A` hairline borders, `#F5F5F7` / `#9A9AA0` text hierarchy, `#FFFFFF` active capsule pills/CTAs/monochrome switches, and sparse semantic accents (`#34C759` active/safe, `#FF9F0A` caution, `#FF453A` destructive reset, `#FF3B30` signature dot).
+- **Page 1 — Home (`MainActivity.java`, `activity_main.xml`):**
+  - Monospaced `PULSIX` header + `WIRED ACTIVE` / `STANDBY` capsule badge, `WIRED INLINE REMOTE` hero card with 3 compact rows (`Edit ›` opening `ButtonEditBottomSheet` directly), green `Side Vol & Calls Protected` banner, `SYSTEM SETUP` checklist, and sticky bottom CTA bar (`Customize All Buttons`, `Signal Tester & Calibration`).
+- **Pages 2 & 3 — Pulsix Studio `Buttons` Tab (`ConfigureActivity.java`, `activity_configure.xml`):**
+  - Clean header with `←`, monospaced `PULSIX STUDIO` + red dot, `DONE` pill, and 3-segment capsule switcher (`Buttons`, `Test & Calibrate`, `Safety & Timing`).
+  - Interactive horizontal schematic (`+ Vol Up`, `● Play/Pause`, `− Vol Dn`), grouped `HEADPHONE BUTTONS` progressive-disclosure rows (tap opens Bottom Sheet), focused single-button 4-row card, collapsible `DEDICATED NEXT / PREV KEYS`, and 2-column preset pills (`Track Skipper`, `All Normal`).
+- **Pages 4 & 5 — `Test & Calibrate` and `Safety & Timing`:**
+  - Monospace signal monitor terminal, white `Calibrate Wired Headset` CTA, dark `Lock & Protect Side Volume`, `Inspect Devices` / red `Reset Calibration`, `MUSIC PLAYER VERIFICATION` pills & rows, monochrome switches with `#FF9F0A` fallback warning, and `tnum` tabular ms timing selectors.
+- **Page 6 — Button Edit Bottom Sheet (`ButtonEditBottomSheet.java`, `bottom_sheet_button_edit.xml`, `ButtonActionPickerHelper.java`):**
+  - Rounded `24dp` dark `#111113` bottom sheet with drag handle, `Test Action` preview chip, 4 hairline gesture rows, and white `Apply` CTA.
+- **Verification:**
+  - `.\gradlew.bat testDebugUnitTest assembleDebug`: **BUILD SUCCESSFUL**, **14/14 unit tests passed**.
+  - Verified all 6 screens on the `Pixel_8` emulator via screenshots (Home, Bottom Sheet, Buttons Overview + Focused Editor, Test & Calibrate, Safety & Timing), including correcting monochrome switch thumb/track contrast (`v3_safety.png`).
+  - Kept changes local (not pushed to GitHub).
+
+### Summary & Response Overview
+Implemented the full Nothing-inspired monochrome `#000000` UI system across all 6 screens (including progressive disclosure via `ButtonEditBottomSheet`, horizontal remote schematic, 3-tab Studio, tabular timing, and monochrome switches), verified with 14/14 passing unit tests and real `Pixel_8` emulator screenshots.
+
+---
+
+## Entry 15 — 2026-12-27 21:43 IST
+
+### User Prompt
+> from this how i get apk
+
+### Work Done
+- Verified the freshly built local APK at `D:\Android\app\build\outputs\apk\debug\app-debug.apk` and checked `adb devices -l`.
+- Documented exact ways to locate, rebuild, and install the APK onto the phone (direct file location, Android Studio `Build APK` / `Run ▶`, `gradlew assembleDebug`, and `adb install` over USB without triggering Chrome's Play Protect sideload block).
+
+### Summary & Response Overview
+Showed the exact path of the already-built APK on disk (`D:\Android\app\build\outputs\apk\debug\app-debug.apk`) and clear options to rebuild or install it onto an Android phone.
+
+---
+
+## Entry 16 — 2026-12-27 22:10 IST
+
+### User Prompt
+> any other way to prrcceed this with allow somehting bcz its ask two thing to allow one is accepblity and another is notification access (just telll)
+
+### Work Done
+- Explained clearly (without altering app code) which of the two permissions is optional vs. mandatory on Android:
+  1. **Notification Access (`Pulsix Media Access`):** Already optional in `Pulsix` — Play/Pause, Next, Previous, Volume, Torch, Screenshot, Assistant, and App Launch all work without enabling it (only Toggle Repeat, Toggle Shuffle, exact `seekTo(0)` Restart, and Active Player inspection require it because Android locks `MediaSessionManager.getActiveSessions` behind Notification Access).
+  2. **Accessibility Service (`Pulsix Button Control`):** Required on non-rooted Android to intercept wired headphone buttons globally across Spotify/YouTube and isolate them from the phone's built-in volume buttons; the only alternatives (root keylayout edits or making Pulsix an isolated local player) either require root or stop working inside external music apps.
+  3. Noted the quick Android 13+ `Allow restricted settings` step if the system greys out the toggle for sideloaded APKs.
+
+### Summary & Response Overview
+Clarified why Pulsix asks for Accessibility (required for global wired-button isolation) and Notification Access (optional—needed only for Repeat/Shuffle/exact Restart), plus the Android 13+ Restricted Settings unlock step.
+
+---
+
+## Entry 17 — 2026-12-27 22:50 IST
+
+### User Prompt
+> Redesign and refine the UI of the "PULSIX" Android app (wired inline remote button remapper) to improve visual hierarchy, spacing, and usability while keeping the exact existing dark minimalist aesthetic... (Home dashboard redesign, remove box-in-box clutter, sticky bottom Save Changes bar in PULSIX STUDIO, remove duplicated HEADPHONE BUTTONS list on Buttons tab, add breathing room on Test & Calibrate and Safety & Timing).
+
+### Work Done
+- **Global Surface & Spacing Hierarchy (Monochrome OLED):** Updated card, interactive row, and pill backgrounds (`bg_card.xml` `#111111`, `bg_row_item.xml` `#1B1B1B`, `bg_pill_dark.xml` `#1B1B1B`, `bg_remote_pod.xml`, `bg_remote_btn.xml`, `bg_remote_btn_center.xml`, `bg_capsule_container.xml`, `bg_log_box.xml`, `bg_sticky_fade.xml`, `bg_reset_outlined.xml`) plus monochrome switch tints (`switch_thumb_tint.xml`, `switch_track_tint.xml`) to remove heavy box-in-box borders and add `20dp` outer horizontal gutters and generous vertical spacing.
+- **Home Dashboard (`MainActivity` & `activity_main.xml`):**
+  - Replaced the home settings list with a compact Hero Status Card (`48dp` headset pod, live connection status, mode summary, `Side Vol & Calls Protected` badge) and a 3-column `QUICK MAPPING OVERVIEW` card (`Vol Up`, `Play/Pause`, `Vol Down`) backed by `ButtonActionPickerHelper.getPrimaryActionLabel(...)` that jumps directly into the matching button in `ConfigureActivity`.
+  - Streamlined `SYSTEM SETUP` to collapse into an `All Systems Ready` green banner (`allSystemsReadyBanner`) when all setup items are enabled, showing only pending items otherwise (`setupAttentionCard`).
+- **Pulsix Studio Refactor (`ConfigureActivity` & `activity_configure.xml`):**
+  - Removed the top-right `DONE` button (`←` + centered `PULSIX STUDIO •`) and added a sticky bottom bar with a `20dp` fade gradient (`bg_sticky_fade.xml`), solid `#FF000000` footer, and full-width opaque `"Save Changes"` pill (`100%` opaque `#AEAEB2` idle -> `#FFFFFF` when `hasPendingChanges` is true) plus `108dp` scroll bottom padding.
+  - Eliminated the duplicate `HEADPHONE BUTTONS` list on the `Buttons` tab so the top 3-button remote selector (`+ Vol Up`, `Play/Pause`, `- Vol Dn`) directly drives the single focused button mapping card underneath.
+  - Added breathing room across `Test & Calibrate` (with separated outlined red `Reset Calibration` pill via `bg_reset_outlined.xml`) and `Safety & Timing` toggle rows/amber helper note.
+- **Verification (Post-Final Edit):**
+  - Ran `.\gradlew.bat testDebugUnitTest assembleDebug`: `BUILD SUCCESSFUL in 15s`, 14/14 unit tests passed (`ButtonGestureDetectorTest`: 5, `ExampleUnitTest`: 1, `HeadphoneDeviceClassifierTest`: 8; 0 failures, 0 skipped), and rebuilt `D:\Android\app\build\outputs\apk\debug\app-debug.apk`.
+  - Verified all screens visually on the `Pixel_8` headless emulator (`Home`, `Buttons` top/VolUp/scrolled, `Test & Calibrate` top/scrolled, `Safety & Timing` top/scrolled, and opaque sticky `"Save Changes"` bar fade) with zero text overlap or bleed-through. Left all changes local (not pushed to GitHub).
+
+### Summary & Response Overview
+Refined the entire Pulsix dark OLED UI into a cleaner Home dashboard and decluttered Pulsix Studio workflow with a sticky opaque bottom `"Save Changes"` bar, verified via 14/14 passing unit tests and emulator screenshots across every screen without pushing to GitHub.
+
+---
+
+## Entry 18 — 2026-12-27 23:40 IST
+
+### User Prompt
+> change the pulsix font to this and  use other for logo made this and update the apkk aslo
+
+### Work Done
+- **Pulsix Display Typography (`@font/pulsix_display`):**
+  - Added SIL OFL 1.1 wide geometric display font `ZenDots` to `D:\Android\app\src\main\res\font\pulsix_display.ttf` matching the uploaded wide futuristic `PULSIX` wordmark style.
+  - Updated `"PULSIX"` (`activity_main.xml`, `24sp`, `letterSpacing=0.06`) and `"PULSIX STUDIO"` (`activity_configure.xml`, `13.5sp`, `letterSpacing=0.04`) to use `android:fontFamily="@font/pulsix_display"`.
+- **Custom App Launcher Logo (`ic_launcher` & `ic_launcher_round`):**
+  - Replaced `ic_launcher_background.xml` with pure OLED black `#FF000000`.
+  - Traced and built razor-sharp vector geometry (`99.07%` IoU match, watermark removed, safe-scaled `31.40dp` max radius inside Android's adaptive safe zone) in `ic_launcher_foreground.xml` using the white wired-headphone `P` loop + `#FF00E36F` emerald green center dot.
+  - Regenerated all 10 legacy mipmap WebP launcher icons (`mipmap-mdpi`, `hdpi`, `xhdpi`, `xxhdpi`, `xxxhdpi` for both `ic_launcher.webp` and `ic_launcher_round.webp`).
+- **Build, Tests & Emulator Verification:**
+  - Ran `.\gradlew.bat testDebugUnitTest assembleDebug`: `BUILD SUCCESSFUL in 17s`, **14/14** unit tests passed (`ButtonGestureDetectorTest`: 5, `ExampleUnitTest`: 1, `HeadphoneDeviceClassifierTest`: 8; 0 failures, 0 skipped).
+  - Updated `D:\Android\app\build\outputs\apk\debug\app-debug.apk` (`13,580,372` bytes).
+  - Installed and inspected `MainActivity`, `ConfigureActivity`, and Android System `App info` on the `Pixel_8` emulator (`r5_home.png`, `r5_studio.png`, `r5_app_info.png`): verified the centered circular adaptive logo renders crisply with no watermark or mask clipping and both `PULSIX` and `PULSIX STUDIO` headers render cleanly. Left all changes local (not pushed to GitHub).
+
+### Summary & Response Overview
+Applied the wide geometric `@font/pulsix_display` font to `PULSIX` and `PULSIX STUDIO`, replaced the Android default launcher icon with the custom black/white-`P`/emerald-dot logo across adaptive vectors and all mipmap densities, verified via 14/14 tests and emulator screenshots, and updated `app-debug.apk`.
+
+---
+
+## Entry 19 — 2026-12-27 23:52 IST
+
+### User Prompt
+> what test and calivrate do and  what safty adn timming and in Buttons what is dedicated next/prec keys do
+
+### Work Done
+- Inspected `ConfigureActivity.java`, `PulsixSettings.java`, `HeadphoneDeviceClassifier.java`, `LogicalButton.java`, `PulsixAccessibilityService.java`, and `ButtonGestureDetector.java` (no code files modified).
+- Documented exact real behavior of all three requested areas:
+  1. **`Test & Calibrate` tab:** Live hardware signal inspection terminal (`LiveKeyEventBus` + `HeadphoneDeviceClassifier`), 12-second 1-tap wired headset calibration (`registerCalibratedHeadset`), phone side-volume chip lock (`registerBlockedPhoneDevice`), connected device inspection (`showConnectedDevicesDialog`), calibration reset (`clearCalibration`), and Music Player verification (`Prev`, `Play / Pause`, `Next`, `Check Active Player`, `Notification Access`).
+  2. **`Safety & Timing` tab:** Phone Protection Guards (`Wired Headphones Only`, `Preserve Normal Call Controls`, `Shared Volume Chip Fallback` with confirmation dialog), Gesture Timing windows (`Multi-Tap Window`: `250 / 350 / 450 / 600 ms`, default `350 ms`; `Long Press Hold`: `400 / 550 / 750 / 1000 ms`, default `550 ms` plus `180 ms` hold-repeat for volume/seek), and Troubleshooting (`PulsixDiagnosticLog` viewer/copy/clear).
+  3. **`DEDICATED NEXT / PREV KEYS` (in `Buttons` tab):** Support for headsets/adapters/inline controllers that emit Android `KEYCODE_MEDIA_NEXT` and `KEYCODE_MEDIA_PREVIOUS` hardware keycodes (`LogicalButton.DEDICATED_NEXT` and `DEDICATED_PREVIOUS`), allowing Single Press and Long Press remapping separately from Volume Up/Down (`SYSTEM_DEFAULT` single / `NONE` long by default).
+
+### Summary & Response Overview
+Explained the purpose and exact mechanics of the `Test & Calibrate` tab, `Safety & Timing` tab, and `DEDICATED NEXT / PREV KEYS` panel in the `Buttons` tab.

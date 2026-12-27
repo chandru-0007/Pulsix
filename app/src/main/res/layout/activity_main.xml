@@ -9,7 +9,8 @@
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:clipToPadding="false"
         android:fillViewport="true">
 
@@ -18,290 +19,130 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingHorizontal="20dp"
-            android:paddingTop="14dp"
-            android:paddingBottom="28dp">
+            android:paddingTop="16dp"
+            android:paddingBottom="24dp">
 
-            <!-- Brand Header + Live Connection Pill -->
+            <!-- Header Row -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:layout_marginBottom="18dp">
+                android:layout_marginBottom="22dp">
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:paddingEnd="10dp"
+                    android:paddingEnd="12dp"
                     android:orientation="vertical">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:letterSpacing="0.16"
+                        android:fontFamily="@font/pulsix_display"
+                        android:letterSpacing="0.06"
                         android:text="PULSIX"
-                        android:textColor="#FFF8FAFC"
-                        android:textSize="28sp"
-                        android:textStyle="bold" />
+                        android:textColor="#FFF5F5F7"
+                        android:textSize="24sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
                         android:text="Every Press Has a Purpose"
-                        android:textColor="#FF64748B"
-                        android:textSize="12sp" />
+                        android:textColor="#FF9A9AA0"
+                        android:textSize="13sp" />
                 </LinearLayout>
 
-                <TextView
+                <LinearLayout
                     android:id="@+id/connectionBadgePill"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_pill_muted"
-                    android:maxLines="1"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
                     android:paddingHorizontal="12dp"
-                    android:paddingVertical="6dp"
-                    android:text="● STANDBY"
-                    android:textColor="#FF94A3B8"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
+                    android:paddingVertical="7dp">
+
+                    <View
+                        android:id="@+id/connectionBadgeDot"
+                        android:layout_width="6dp"
+                        android:layout_height="6dp"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_green_dot" />
+
+                    <TextView
+                        android:id="@+id/connectionBadgeText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:maxLines="1"
+                        android:text="STANDBY"
+                        android:textColor="#FF9A9AA0"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
             </LinearLayout>
 
-            <!-- Interactive 3-Button Wired Remote Visualizer Card -->
+            <!-- Hero Status Card -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_card_accent"
+                android:background="@drawable/bg_card"
                 android:orientation="vertical"
-                android:padding="18dp"
-                android:layout_marginBottom="16dp">
+                android:padding="20dp"
+                android:layout_marginBottom="20dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:layout_marginBottom="12dp">
+                    android:layout_marginBottom="16dp">
 
-                    <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:contentDescription="Wired headphones"
-                        android:src="@drawable/ic_wired_headphone" />
+                    <FrameLayout
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="@drawable/bg_row_item">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="Wired headset"
+                            android:src="@drawable/ic_wired_headphone" />
+                    </FrameLayout>
 
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:paddingStart="10dp"
+                        android:paddingStart="14dp"
                         android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:letterSpacing="0.08"
-                            android:text="WIRED INLINE REMOTE"
-                            android:textColor="#FF6C7CFF"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
 
                         <TextView
                             android:id="@+id/wiredStatusText"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Checking wired audio..."
-                            android:textColor="#FF94A3B8"
-                            android:textSize="12sp"
-                            android:layout_marginTop="2dp" />
+                            android:text="No Wired Headset Connected"
+                            android:textColor="#FFF5F5F7"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/activeModeSummaryText"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:lineSpacingExtra="2dp"
+                            android:text="Wired Only · Call Controls Preserved"
+                            android:textColor="#FF9A9AA0"
+                            android:textSize="13sp" />
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- Stylized Inline Remote Pod -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_remote_pod"
-                    android:orientation="vertical"
-                    android:padding="12dp"
-                    android:layout_marginBottom="12dp">
-
-                    <!-- Remote Vol + -->
-                    <LinearLayout
-                        android:id="@+id/remoteVolUpCard"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/bg_remote_btn"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingHorizontal="14dp"
-                        android:paddingVertical="12dp"
-                        android:layout_marginBottom="8dp">
-
-                        <TextView
-                            android:layout_width="34dp"
-                            android:layout_height="34dp"
-                            android:gravity="center"
-                            android:text="+"
-                            android:textColor="#FF6C7CFF"
-                            android:textSize="20sp"
-                            android:textStyle="bold" />
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:paddingHorizontal="10dp"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="VOLUME UP BUTTON"
-                                android:textColor="#FF64748B"
-                                android:textSize="10sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:id="@+id/remoteVolUpSummary"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:ellipsize="end"
-                                android:maxLines="3"
-                                android:text="1× Next Track"
-                                android:textColor="#FFF8FAFC"
-                                android:textSize="13sp"
-                                android:textStyle="bold" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Edit ›"
-                            android:textColor="#FF6C7CFF"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <!-- Remote Center Play / Pause / Hook -->
-                    <LinearLayout
-                        android:id="@+id/remotePlayCard"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/bg_remote_btn_center"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingHorizontal="14dp"
-                        android:paddingVertical="14dp"
-                        android:layout_marginBottom="8dp">
-
-                        <TextView
-                            android:layout_width="34dp"
-                            android:layout_height="34dp"
-                            android:gravity="center"
-                            android:text="●"
-                            android:textColor="#FF00E5A3"
-                            android:textSize="18sp" />
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:paddingHorizontal="10dp"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="PLAY / PAUSE / HOOK"
-                                android:textColor="#FF6C7CFF"
-                                android:textSize="10sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:id="@+id/remotePlaySummary"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:ellipsize="end"
-                                android:maxLines="3"
-                                android:text="1× Play/Pause • 2× Next"
-                                android:textColor="#FFF8FAFC"
-                                android:textSize="13sp"
-                                android:textStyle="bold" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Edit ›"
-                            android:textColor="#FF00E5A3"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <!-- Remote Vol - -->
-                    <LinearLayout
-                        android:id="@+id/remoteVolDownCard"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/bg_remote_btn"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingHorizontal="14dp"
-                        android:paddingVertical="12dp">
-
-                        <TextView
-                            android:layout_width="34dp"
-                            android:layout_height="34dp"
-                            android:gravity="center"
-                            android:text="−"
-                            android:textColor="#FF6C7CFF"
-                            android:textSize="20sp"
-                            android:textStyle="bold" />
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:paddingHorizontal="10dp"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="VOLUME DOWN BUTTON"
-                                android:textColor="#FF64748B"
-                                android:textSize="10sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:id="@+id/remoteVolDownSummary"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:ellipsize="end"
-                                android:maxLines="3"
-                                android:text="1× Previous Track"
-                                android:textColor="#FFF8FAFC"
-                                android:textSize="13sp"
-                                android:textStyle="bold" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Edit ›"
-                            android:textColor="#FF6C7CFF"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <!-- Phone Side Button Protection Shield -->
+                <!-- Concise Protection Badge -->
                 <LinearLayout
                     android:id="@+id/phoneProtectionContainer"
                     android:layout_width="match_parent"
@@ -309,8 +150,8 @@
                     android:background="@drawable/bg_pill_mint"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingHorizontal="12dp"
-                    android:paddingVertical="8dp">
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="10dp">
 
                     <ImageView
                         android:layout_width="16dp"
@@ -324,39 +165,253 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:paddingStart="8dp"
-                        android:text="Phone side Vol+/Vol− &amp; Calls: Protected (Normal)"
-                        android:textColor="#FF00E5A3"
-                        android:textSize="11sp"
+                        android:text="Side Vol &amp; Calls Protected"
+                        android:textColor="#FF34C759"
+                        android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Setup & Permissions Checklist Card -->
+            <!-- Compact Quick Mapping Overview Card (3 Columns) -->
             <LinearLayout
+                android:id="@+id/quickOverviewCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_card"
+                android:clickable="true"
+                android:focusable="true"
                 android:orientation="vertical"
-                android:padding="18dp"
-                android:layout_marginBottom="18dp">
+                android:padding="20dp"
+                android:layout_marginBottom="20dp">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
                     android:letterSpacing="0.1"
-                    android:text="SYSTEM SETUP"
-                    android:textColor="#FF6C7CFF"
-                    android:textSize="11sp"
+                    android:text="QUICK MAPPING OVERVIEW"
+                    android:textColor="#FF9A9AA0"
+                    android:textSize="11.5sp"
                     android:textStyle="bold"
-                    android:layout_marginBottom="12dp" />
+                    android:layout_marginBottom="14dp" />
 
-                <!-- Accessibility Service Row -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <!-- Vol Up Column -->
+                    <LinearLayout
+                        android:id="@+id/quickVolUpCol"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_row_item"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:minHeight="94dp"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="8dp"
+                        android:paddingVertical="14dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:text="+"
+                            android:textColor="#FFF5F5F7"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Vol Up"
+                            android:textColor="#FF9A9AA0"
+                            android:textSize="11.5sp" />
+
+                        <TextView
+                            android:id="@+id/quickVolUpActionText"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:ellipsize="end"
+                            android:gravity="center"
+                            android:maxLines="1"
+                            android:text="Next"
+                            android:textColor="#FFF5F5F7"
+                            android:textSize="13.5sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <!-- Play / Pause Column -->
+                    <LinearLayout
+                        android:id="@+id/quickPlayCol"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginHorizontal="3dp"
+                        android:background="@drawable/bg_row_item"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:minHeight="94dp"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="8dp"
+                        android:paddingVertical="14dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="●"
+                            android:textColor="#FF34C759"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="Play/Pause"
+                            android:textColor="#FF9A9AA0"
+                            android:textSize="11.5sp" />
+
+                        <TextView
+                            android:id="@+id/quickPlayActionText"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:ellipsize="end"
+                            android:gravity="center"
+                            android:maxLines="1"
+                            android:text="Play/Pause"
+                            android:textColor="#FFF5F5F7"
+                            android:textSize="13.5sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <!-- Vol Down Column -->
+                    <LinearLayout
+                        android:id="@+id/quickVolDownCol"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="6dp"
+                        android:background="@drawable/bg_row_item"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:minHeight="94dp"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="8dp"
+                        android:paddingVertical="14dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:text="−"
+                            android:textColor="#FFF5F5F7"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Vol Down"
+                            android:textColor="#FF9A9AA0"
+                            android:textSize="11.5sp" />
+
+                        <TextView
+                            android:id="@+id/quickVolDownActionText"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:ellipsize="end"
+                            android:gravity="center"
+                            android:maxLines="1"
+                            android:text="Prev"
+                            android:textColor="#FFF5F5F7"
+                            android:textSize="13.5sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Collapsed Ready Pill (Shown only when all permissions are active) -->
+            <LinearLayout
+                android:id="@+id/allSystemsReadyBanner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_pill_mint"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="12dp"
+                android:visibility="gone"
+                android:layout_marginBottom="8dp">
+
+                <View
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:background="@drawable/bg_green_dot" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:paddingStart="10dp"
+                    android:text="All Systems Ready"
+                    android:textColor="#FF34C759"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Manage ›"
+                    android:textColor="#FF9A9AA0"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- Streamlined Attention Card (Only shown/populated for missing setup items) -->
+            <LinearLayout
+                android:id="@+id/setupAttentionCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:letterSpacing="0.1"
+                    android:text="SYSTEM SETUP"
+                    android:textColor="#FF9A9AA0"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold"
+                    android:layout_marginBottom="14dp" />
+
+                <!-- Missing Row 1: Button Control Service -->
+                <LinearLayout
+                    android:id="@+id/accessibilitySetupRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_row_item"
                     android:gravity="center_vertical"
+                    android:minHeight="60dp"
                     android:orientation="horizontal"
-                    android:layout_marginBottom="14dp">
+                    android:paddingHorizontal="16dp"
+                    android:paddingVertical="14dp"
+                    android:layout_marginBottom="10dp">
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -369,42 +424,51 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Button Control Service"
-                            android:textColor="#FF94A3B8"
-                            android:textSize="12sp" />
+                            android:textColor="#FFF5F5F7"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
 
                         <TextView
                             android:id="@+id/accessibilityStatusText"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Checking..."
-                            android:textColor="#FFF8FAFC"
-                            android:textSize="13sp"
-                            android:textStyle="bold"
-                            android:layout_marginTop="2dp" />
+                            android:layout_marginTop="3dp"
+                            android:lineSpacingExtra="2dp"
+                            android:text="Required to remap wired buttons"
+                            android:textColor="#FFFF9F0A"
+                            android:textSize="12.5sp" />
                     </LinearLayout>
 
-                    <Button
+                    <TextView
                         android:id="@+id/enableAccessibilityButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:background="@drawable/bg_pill_white"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
                         android:minHeight="40dp"
-                        android:minWidth="86dp"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:paddingHorizontal="14dp"
-                        android:paddingVertical="8dp"
+                        android:minWidth="82dp"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="9dp"
                         android:text="Enable"
-                        android:textAllCaps="false"
-                        android:textSize="12sp" />
+                        android:textColor="#FF000000"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
 
-                <!-- Notification Listener Row -->
+                <!-- Missing Row 2: Media Player Access -->
                 <LinearLayout
+                    android:id="@+id/notificationSetupRow"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:background="@drawable/bg_row_item"
                     android:gravity="center_vertical"
+                    android:minHeight="60dp"
                     android:orientation="horizontal"
-                    android:layout_marginBottom="14dp">
+                    android:paddingHorizontal="16dp"
+                    android:paddingVertical="14dp"
+                    android:layout_marginBottom="10dp">
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -416,44 +480,51 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Media Player Access (Optional)"
-                            android:textColor="#FF94A3B8"
-                            android:textSize="12sp" />
+                            android:text="Media Player Access"
+                            android:textColor="#FFF5F5F7"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
 
                         <TextView
                             android:id="@+id/notificationStatusText"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Checking..."
-                            android:textColor="#FFF8FAFC"
-                            android:textSize="13sp"
-                            android:textStyle="bold"
-                            android:layout_marginTop="2dp" />
+                            android:layout_marginTop="3dp"
+                            android:lineSpacingExtra="2dp"
+                            android:text="Optional · Enables Repeat &amp; Restart"
+                            android:textColor="#FF9A9AA0"
+                            android:textSize="12.5sp" />
                     </LinearLayout>
 
-                    <Button
+                    <TextView
                         android:id="@+id/enableNotificationButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:background="@drawable/bg_pill_white"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
                         android:minHeight="40dp"
-                        android:minWidth="86dp"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:paddingHorizontal="14dp"
-                        android:paddingVertical="8dp"
-                        android:backgroundTint="#FF151822"
+                        android:minWidth="82dp"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="9dp"
                         android:text="Enable"
-                        android:textColor="#FFF8FAFC"
-                        android:textAllCaps="false"
-                        android:textSize="12sp" />
+                        android:textColor="#FF000000"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
 
-                <!-- Battery Optimization Row -->
+                <!-- Missing Row 3: Background Reliability -->
                 <LinearLayout
+                    android:id="@+id/batterySetupRow"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:background="@drawable/bg_row_item"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:minHeight="60dp"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="16dp"
+                    android:paddingVertical="14dp">
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -466,66 +537,81 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Background Reliability"
-                            android:textColor="#FF94A3B8"
-                            android:textSize="12sp" />
+                            android:textColor="#FFF5F5F7"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
 
                         <TextView
                             android:id="@+id/batteryStatusText"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Checking..."
-                            android:textColor="#FFF8FAFC"
-                            android:textSize="13sp"
-                            android:textStyle="bold"
-                            android:layout_marginTop="2dp" />
+                            android:layout_marginTop="3dp"
+                            android:lineSpacingExtra="2dp"
+                            android:text="Allow unrestricted battery usage"
+                            android:textColor="#FFFF9F0A"
+                            android:textSize="12.5sp" />
                     </LinearLayout>
 
-                    <Button
+                    <TextView
                         android:id="@+id/batterySettingsButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:background="@drawable/bg_pill_white"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
                         android:minHeight="40dp"
-                        android:minWidth="86dp"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:paddingHorizontal="14dp"
-                        android:paddingVertical="8dp"
-                        android:backgroundTint="#FF151822"
+                        android:minWidth="82dp"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="9dp"
                         android:text="Allow"
-                        android:textColor="#FFF8FAFC"
-                        android:textAllCaps="false"
-                        android:textSize="12sp" />
+                        android:textColor="#FF000000"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
             </LinearLayout>
-
-            <Button
-                android:id="@+id/configureButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="54dp"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:paddingVertical="14dp"
-                android:text="Customize All Headphone Buttons"
-                android:textAllCaps="false"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                android:layout_marginBottom="10dp" />
-
-            <Button
-                android:id="@+id/testCalibrateButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="50dp"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:paddingVertical="12dp"
-                android:backgroundTint="#FF11141E"
-                android:text="Live Signal Tester &amp; Phone Calibration"
-                android:textColor="#FFF8FAFC"
-                android:textAllCaps="false"
-                android:textSize="14sp" />
-
         </LinearLayout>
     </ScrollView>
+
+    <!-- Sticky Bottom CTA Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#FF000000"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="16dp">
+
+        <Button
+            android:id="@+id/configureButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="52dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingVertical="13dp"
+            android:backgroundTint="#FFFFFFFF"
+            android:text="Customize Buttons"
+            android:textAllCaps="false"
+            android:textColor="#FF000000"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="10dp" />
+
+        <TextView
+            android:id="@+id/testCalibrateButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_pill_dark"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:minHeight="48dp"
+            android:paddingVertical="12dp"
+            android:text="Test &amp; Calibrate"
+            android:textColor="#FFF5F5F7"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 </LinearLayout>
