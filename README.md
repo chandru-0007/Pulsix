@@ -2,7 +2,20 @@
 
 **Every Press Has a Purpose.**
 
+[![Download Pulsix APK](https://img.shields.io/badge/Download_APK-Pulsix_v1.0-4ADE80?style=for-the-badge&logo=android&logoColor=white)](https://github.com/chandru-0007/Pulsix/releases/latest/download/Pulsix-v1.0.apk)
+
 Pulsix is an Android application written in Java that lets you freely customize the inline buttons on **3-button wired headphones** (Play/Pause/Hook, Volume Up, and Volume Down) across **Single**, **Double**, **Triple**, and **Long** press gestures — **without affecting your phone's built-in side Volume buttons or normal call controls**.
+
+---
+
+## Download APK
+
+Click the button below on your phone or PC to download the installable Android APK directly:
+
+[![Download Pulsix v1.0 APK](https://img.shields.io/badge/⬇_Download_Pulsix_v1.0.apk-181D2B?style=for-the-badge&logo=android&logoColor=4ADE80)](https://github.com/chandru-0007/Pulsix/releases/latest/download/Pulsix-v1.0.apk)
+
+- Direct download link: `https://github.com/chandru-0007/Pulsix/releases/latest/download/Pulsix-v1.0.apk`
+- Releases page: https://github.com/chandru-0007/Pulsix/releases
 
 ---
 

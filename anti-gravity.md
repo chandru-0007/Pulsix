@@ -70,3 +70,19 @@ Upgraded the existing **Pulsix** Java Android project in `d:\Android` into a ful
 ### Summary & Response Overview
 Cleaned up `.gitignore`, authored `README.md`, initialized a clean `main` branch commit excluding machine-local/build artifacts, created `https://github.com/chandru-0007/Pulsix` (Public), and pushed the Pulsix Android Java project cleanly.
 
+---
+
+## Entry 3 — 2026-12-27 12:15 IST
+
+### User Prompt
+> give a spectfic button to download the apk (if i clcik that  that will download)
+
+### Work Done
+- Built a fresh debug-signed APK (`D:\Android\app\build\outputs\apk\debug\app-debug.apk`, 12,431,789 bytes) via `.\gradlew.bat assembleDebug`.
+- Added a clickable **Download APK** badge button and Download section in `README.md` linked directly to `https://github.com/chandru-0007/Pulsix/releases/latest/download/Pulsix-v1.0.apk`.
+- Committed and pushed the updated `README.md` and `anti-gravity.md` to `main`.
+- Published GitHub Release `v1.0` on `chandru-0007/Pulsix` with `Pulsix-v1.0.apk` attached so clicking the button immediately downloads the APK.
+
+### Summary & Response Overview
+Published GitHub Release `v1.0` (`Pulsix-v1.0.apk`) and added a direct 1-click **Download APK** button to `README.md` pointing to `https://github.com/chandru-0007/Pulsix/releases/latest/download/Pulsix-v1.0.apk`.
+
