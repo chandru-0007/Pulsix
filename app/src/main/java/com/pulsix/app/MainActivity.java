@@ -5,6 +5,7 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.os.PowerManager;
 import android.provider.Settings;
+import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 
@@ -13,23 +14,30 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 public class MainActivity extends AppCompatActivity {
 
-    private static final int COLOR_GREEN = Color.parseColor("#4ADE80");
-    private static final int COLOR_AMBER = Color.parseColor("#FBBF24");
-    private static final int COLOR_MUTED = Color.parseColor("#A5ADBD");
+    private static final int COLOR_MINT = Color.parseColor("#00E5A3");
+    private static final int COLOR_AMBER = Color.parseColor("#FFB020");
+    private static final int COLOR_MUTED = Color.parseColor("#94A3B8");
 
     private WiredAudioMonitor audioMonitor;
     private PulsixSettings settings;
 
+    private TextView connectionBadgePill;
     private TextView wiredStatusText;
+    private TextView remoteVolUpSummary;
+    private TextView remotePlaySummary;
+    private TextView remoteVolDownSummary;
+    private View phoneProtectionContainer;
+    private TextView phoneProtectionText;
+
     private TextView accessibilityStatusText;
     private TextView notificationStatusText;
     private TextView batteryStatusText;
-    private TextView mappingSummaryText;
-    private TextView phoneProtectionText;
 
     private Button enableAccessibilityButton;
     private Button enableNotificationButton;
@@ -41,6 +49,11 @@ public class MainActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
 
+        WindowInsetsControllerCompat controller =
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        controller.setAppearanceLightStatusBars(false);
+        controller.setAppearanceLightNavigationBars(false);
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
@@ -50,29 +63,34 @@ public class MainActivity extends AppCompatActivity {
         audioMonitor = new WiredAudioMonitor(this);
         settings = new PulsixSettings(this);
 
+        connectionBadgePill = findViewById(R.id.connectionBadgePill);
         wiredStatusText = findViewById(R.id.wiredStatusText);
+        remoteVolUpSummary = findViewById(R.id.remoteVolUpSummary);
+        remotePlaySummary = findViewById(R.id.remotePlaySummary);
+        remoteVolDownSummary = findViewById(R.id.remoteVolDownSummary);
+        phoneProtectionContainer = findViewById(R.id.phoneProtectionContainer);
+        phoneProtectionText = findViewById(R.id.phoneProtectionText);
+
         accessibilityStatusText = findViewById(R.id.accessibilityStatusText);
         notificationStatusText = findViewById(R.id.notificationStatusText);
         batteryStatusText = findViewById(R.id.batteryStatusText);
-        mappingSummaryText = findViewById(R.id.mappingSummaryText);
-        phoneProtectionText = findViewById(R.id.phoneProtectionText);
 
         enableAccessibilityButton = findViewById(R.id.enableAccessibilityButton);
         enableNotificationButton = findViewById(R.id.enableNotificationButton);
         batterySettingsButton = findViewById(R.id.batterySettingsButton);
 
-        Button configureButton = findViewById(R.id.configureButton);
-        Button testCalibrateButton = findViewById(R.id.testCalibrateButton);
+        findViewById(R.id.remoteVolUpCard).setOnClickListener(v ->
+                openCustomizer(ConfigureActivity.TAB_BUTTONS, LogicalButton.VOLUME_UP));
+        findViewById(R.id.remotePlayCard).setOnClickListener(v ->
+                openCustomizer(ConfigureActivity.TAB_BUTTONS, LogicalButton.PLAY_PAUSE));
+        findViewById(R.id.remoteVolDownCard).setOnClickListener(v ->
+                openCustomizer(ConfigureActivity.TAB_BUTTONS, LogicalButton.VOLUME_DOWN));
 
-        configureButton.setOnClickListener(v ->
-                startActivity(new Intent(this, ConfigureActivity.class))
-        );
+        findViewById(R.id.configureButton).setOnClickListener(v ->
+                openCustomizer(ConfigureActivity.TAB_BUTTONS, null));
 
-        testCalibrateButton.setOnClickListener(v -> {
-            Intent intent = new Intent(this, ConfigureActivity.class);
-            intent.putExtra(ConfigureActivity.EXTRA_SCROLL_TO_TESTER, true);
-            startActivity(intent);
-        });
+        findViewById(R.id.testCalibrateButton).setOnClickListener(v ->
+                openCustomizer(ConfigureActivity.TAB_CALIBRATE, null));
 
         enableAccessibilityButton.setOnClickListener(v -> showAccessibilityGuide());
 
@@ -83,6 +101,15 @@ public class MainActivity extends AppCompatActivity {
         batterySettingsButton.setOnClickListener(v ->
                 startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
         );
+    }
+
+    private void openCustomizer(int initialTab, LogicalButton focusButton) {
+        Intent intent = new Intent(this, ConfigureActivity.class);
+        intent.putExtra(ConfigureActivity.EXTRA_INITIAL_TAB, initialTab);
+        if (focusButton != null) {
+            intent.putExtra(ConfigureActivity.EXTRA_FOCUS_BUTTON, focusButton.name());
+        }
+        startActivity(intent);
     }
 
     @Override
@@ -110,11 +137,11 @@ public class MainActivity extends AppCompatActivity {
         }
         new AlertDialog.Builder(this)
                 .setTitle("Enable Pulsix Button Control")
-                .setMessage("In the Accessibility settings screen:\n\n"
+                .setMessage("In Accessibility settings:\n\n"
                         + "1. Tap \"Installed services\" or \"Downloaded apps\" (if shown).\n"
                         + "2. Select \"Pulsix Button Control\".\n"
                         + "3. Turn it ON.\n\n"
-                        + "Note: If your phone restricts sideloaded apps, go to Phone Settings -> Apps -> Pulsix -> three-dot menu -> \"Allow restricted settings\".")
+                        + "Tip: On Android 13+ sideloaded APKs, if the toggle is restricted, go to Phone Settings -> Apps -> Pulsix -> three-dot menu -> \"Allow restricted settings\".")
                 .setPositiveButton("Open Settings", (dialog, which) ->
                         startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)))
                 .setNegativeButton("Cancel", null)
@@ -124,31 +151,41 @@ public class MainActivity extends AppCompatActivity {
     private void updateStatusUi() {
         boolean wiredConnected = audioMonitor.isWiredAudioConnected();
         if (wiredConnected) {
-            wiredStatusText.setText("Connected: " + audioMonitor.describeConnectedWiredDevices());
-            wiredStatusText.setTextColor(COLOR_GREEN);
+            connectionBadgePill.setText("● WIRED ACTIVE");
+            connectionBadgePill.setTextColor(COLOR_MINT);
+            connectionBadgePill.setBackgroundResource(R.drawable.bg_pill_mint);
+            wiredStatusText.setText(audioMonitor.describeConnectedWiredDevices());
+            wiredStatusText.setTextColor(COLOR_MINT);
         } else {
-            wiredStatusText.setText("Not plugged in — Phone buttons stay 100% normal");
+            connectionBadgePill.setText("● STANDBY");
+            connectionBadgePill.setTextColor(COLOR_MUTED);
+            connectionBadgePill.setBackgroundResource(R.drawable.bg_pill_muted);
+            wiredStatusText.setText("No wired headphones plugged in — phone stays 100% normal");
             wiredStatusText.setTextColor(COLOR_MUTED);
         }
 
+        remoteVolUpSummary.setText(buildButtonLine(LogicalButton.VOLUME_UP));
+        remotePlaySummary.setText(buildButtonLine(LogicalButton.PLAY_PAUSE));
+        remoteVolDownSummary.setText(buildButtonLine(LogicalButton.VOLUME_DOWN));
+
         boolean accessibilityActive = PulsixAccessibilityService.isServiceEnabled(this);
         if (accessibilityActive) {
-            accessibilityStatusText.setText("Active (Listening for wired headphones)");
-            accessibilityStatusText.setTextColor(COLOR_GREEN);
+            accessibilityStatusText.setText("Active — Ready for wired headphone input");
+            accessibilityStatusText.setTextColor(COLOR_MINT);
             enableAccessibilityButton.setText("Settings");
         } else {
-            accessibilityStatusText.setText("Not enabled — Tap Enable to activate");
+            accessibilityStatusText.setText("Required — Tap Enable to activate");
             accessibilityStatusText.setTextColor(COLOR_AMBER);
             enableAccessibilityButton.setText("Enable");
         }
 
         boolean notificationActive = PulsixNotificationListener.isEnabled(this);
         if (notificationActive) {
-            notificationStatusText.setText("Active (Full player + Repeat/Restart support)");
-            notificationStatusText.setTextColor(COLOR_GREEN);
+            notificationStatusText.setText("Active — Full Repeat/Shuffle/Restart support");
+            notificationStatusText.setTextColor(COLOR_MINT);
             enableNotificationButton.setText("Settings");
         } else {
-            notificationStatusText.setText("Optional — Enable for Repeat/Shuffle/Restart");
+            notificationStatusText.setText("Optional — For Repeat, Shuffle & Restart");
             notificationStatusText.setTextColor(COLOR_MUTED);
             enableNotificationButton.setText("Enable");
         }
@@ -156,25 +193,44 @@ public class MainActivity extends AppCompatActivity {
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
         boolean unrestricted = pm != null && pm.isIgnoringBatteryOptimizations(getPackageName());
         if (unrestricted) {
-            batteryStatusText.setText("Unrestricted (Protected from background stop)");
-            batteryStatusText.setTextColor(COLOR_GREEN);
+            batteryStatusText.setText("Unrestricted — Protected in background");
+            batteryStatusText.setTextColor(COLOR_MINT);
             batterySettingsButton.setText("Settings");
         } else {
-            batteryStatusText.setText("Optimized — Set Pulsix to Unrestricted for reliability");
+            batteryStatusText.setText("Optimized — Set Unrestricted for reliability");
             batteryStatusText.setTextColor(COLOR_AMBER);
             batterySettingsButton.setText("Allow");
         }
 
-        mappingSummaryText.setText(settings.buildShortSummary());
-
         if (settings.isAllowSharedInternalVolumeDevice()) {
-            phoneProtectionText.setText("Warning: Shared-chip fallback enabled (overrides shared internal volume while wired headphones are plugged in)");
+            phoneProtectionContainer.setBackgroundResource(R.drawable.bg_pill_amber);
+            phoneProtectionText.setText("Warning: Shared-chip fallback ON (overrides shared volume while wired)");
             phoneProtectionText.setTextColor(COLOR_AMBER);
         } else {
+            phoneProtectionContainer.setBackgroundResource(R.drawable.bg_pill_mint);
             int blockedCount = settings.getBlockedPhoneDescriptors().size();
             String extra = blockedCount > 0 ? " + " + blockedCount + " locked" : "";
-            phoneProtectionText.setText("Phone side Volume Up/Down: Protected (Normal" + extra + ")");
-            phoneProtectionText.setTextColor(COLOR_GREEN);
+            phoneProtectionText.setText("Phone side Vol+/Vol− & Calls: Protected (Normal" + extra + ")");
+            phoneProtectionText.setTextColor(COLOR_MINT);
         }
+    }
+
+    private String buildButtonLine(LogicalButton button) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("1× ").append(settings.getAction(button, PressGesture.SINGLE).getLabel());
+
+        ButtonAction dbl = settings.getAction(button, PressGesture.DOUBLE);
+        if (dbl.isAssigned()) {
+            sb.append(" • 2× ").append(dbl.getLabel());
+        }
+        ButtonAction triple = settings.getAction(button, PressGesture.TRIPLE);
+        if (triple.isAssigned()) {
+            sb.append(" • 3× ").append(triple.getLabel());
+        }
+        ButtonAction lng = settings.getAction(button, PressGesture.LONG);
+        if (lng.isAssigned()) {
+            sb.append(" • Hold ").append(lng.getLabel());
+        }
+        return sb.toString();
     }
 }

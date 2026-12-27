@@ -86,3 +86,30 @@ Cleaned up `.gitignore`, authored `README.md`, initialized a clean `main` branch
 ### Summary & Response Overview
 Published GitHub Release `v1.0` (`Pulsix-v1.0.apk`) and added a direct 1-click **Download APK** button to `README.md` pointing to `https://github.com/chandru-0007/Pulsix/releases/latest/download/Pulsix-v1.0.apk`.
 
+---
+
+## Entry 4 — 2026-12-27 12:33 IST
+
+### User Prompt
+> change the UI   i need that Dark blck color with innovatibe anf creative way i yse anf thers are some issyse in UI like text overlappinh that kinf of stuff
+
+### Work Done
+- **Pitch-Black AMOLED Theme (`#000000`) & Custom Visual Drawables**:
+  - Updated `values/colors.xml`, `values/themes.xml`, and `values-night/themes.xml` to `Theme.Material3.Dark.NoActionBar` on pure pitch-black `#000000` with explicit dark status/navigation bars (`setAppearanceLightStatusBars(false)` / `setAppearanceLightNavigationBars(false)`).
+  - Created custom vector icons (`ic_wired_headphone.xml`, `ic_shield_lock.xml`) and OLED card/pill/remote drawables (`bg_card.xml`, `bg_card_accent.xml`, `bg_remote_pod.xml`, `bg_remote_btn.xml`, `bg_remote_btn_center.xml`, `bg_row_item.xml`, `bg_log_box.xml`, `bg_pill_mint.xml`, `bg_pill_amber.xml`, `bg_pill_muted.xml`, `bg_tab_selected.xml`, `bg_tab_unselected.xml`).
+- **Interactive Wired Inline Remote Visualizer (`MainActivity` + `activity_main.xml`)**:
+  - Designed a stylized 3-button wired inline remote pod (`[ + ] Volume Up`, `[ ● ] Play / Pause / Hook`, `[ − ] Volume Down`) where tapping any button jumps directly to that button's customization section.
+  - Added live `● WIRED ACTIVE` / `● STANDBY` badge, Phone Side Protection shield banner, and System Setup checklist.
+- **3-Tab Pulsix Studio & Text-Overlap Fixes (`ConfigureActivity` + `activity_configure.xml`)**:
+  - Reorganized customizer into 3 clean tabs: **Buttons**, **Test & Calibrate**, and **Safety & Timing**, plus a quick remote jump strip.
+  - Fixed edge-to-edge inset overlap by applying `systemBars` padding to the fixed root container (`#000000`) with `clipToPadding="false"` on the inner `ScrollView`.
+  - Fixed cramped/clipped button labels by replacing fixed `40dp`/`46dp` Material button heights with `wrap_content` + `minHeight` + `insetTop/Bottom="0dp"`.
+  - Fixed row label/action collisions by giving left/right columns balanced `0.42f` / `0.58f` weights with `maxLines="2"` and `ellipsize="end"`, and separating safety switch titles/subtitles from the `SwitchCompat` control.
+- **Verification**:
+  - Re-ran `.\gradlew.bat testDebugUnitTest assembleDebug`: **BUILD SUCCESSFUL**, **14/14 unit tests passed**.
+  - Installed and launched on the `Pixel_8` Android emulator and visually inspected screenshots of `MainActivity` and all 3 `ConfigureActivity` tabs (`Buttons`, `Test & Calibrate`, `Safety & Timing`), confirming zero text overlap and clean rendering.
+  - Pushed updated source to `main` and refreshed the `Pulsix-v1.0.apk` asset on GitHub Release `v1.0`.
+
+### Summary & Response Overview
+Redesigned **Pulsix** with a true pitch-black (`#000000`) OLED aesthetic featuring an interactive 3-button inline remote visualizer on Home and a 3-tab Studio customizer, fixed edge-to-edge, button-height, switch-row, and gesture-row text overlap issues, verified across all screens on the `Pixel_8` emulator, and updated both GitHub `main` and the `v1.0` APK download release.
+

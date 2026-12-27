@@ -2,4 +2,13 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="pulsix_bg">#FF000000</color>
+    <color name="pulsix_surface">#FF0A0B0F</color>
+    <color name="pulsix_surface_elevated">#FF11141E</color>
+    <color name="pulsix_accent">#FF6C7CFF</color>
+    <color name="pulsix_mint">#FF00E5A3</color>
+    <color name="pulsix_amber">#FFFFB020</color>
+    <color name="pulsix_text_primary">#FFF8FAFC</color>
+    <color name="pulsix_text_secondary">#FF94A3B8</color>
+    <color name="pulsix_text_muted">#FF64748B</color>
 </resources>

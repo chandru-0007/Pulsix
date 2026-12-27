@@ -11,6 +11,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
+import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.InputDevice;
@@ -20,7 +21,6 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Button;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -29,7 +29,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SwitchCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -40,17 +42,39 @@ import java.util.Map;
 
 public class ConfigureActivity extends AppCompatActivity implements LiveKeyEventBus.Listener {
 
-    public static final String EXTRA_SCROLL_TO_TESTER = "extra_scroll_to_tester";
+    public static final String EXTRA_INITIAL_TAB = "extra_initial_tab";
+    public static final String EXTRA_FOCUS_BUTTON = "extra_focus_button";
+
+    public static final int TAB_BUTTONS = 0;
+    public static final int TAB_CALIBRATE = 1;
+    public static final int TAB_SAFETY = 2;
 
     private static final long[] TAP_SPEED_OPTIONS_MS = {250L, 350L, 450L, 600L};
     private static final long[] LONG_PRESS_OPTIONS_MS = {400L, 550L, 750L, 1000L};
+
+    private static final int COLOR_MINT = Color.parseColor("#00E5A3");
+    private static final int COLOR_ACCENT = Color.parseColor("#6C7CFF");
+    private static final int COLOR_AMBER = Color.parseColor("#FFB020");
+    private static final int COLOR_MUTED = Color.parseColor("#94A3B8");
+    private static final int COLOR_DIM = Color.parseColor("#64748B");
 
     private PulsixSettings settings;
     private WiredAudioMonitor audioMonitor;
     private PulsixMediaController mediaController;
 
     private ScrollView scrollView;
-    private View calibrationCard;
+    private View tabButtonsContainer;
+    private View tabCalibrateContainer;
+    private View tabSafetyContainer;
+
+    private TextView tabButtonsPill;
+    private TextView tabCalibratePill;
+    private TextView tabSafetyPill;
+
+    private View playCardSection;
+    private View volUpCardSection;
+    private View volDownCardSection;
+
     private TextView keyEventLog;
     private TextView calibrationStatusText;
 
@@ -62,16 +86,18 @@ public class ConfigureActivity extends AppCompatActivity implements LiveKeyEvent
     private SwitchCompat requireWiredSwitch;
     private SwitchCompat preserveCallsSwitch;
     private SwitchCompat allowSharedChipSwitch;
-    private Button tapSpeedButton;
-    private Button longPressSpeedButton;
+    private TextView tapSpeedValueText;
+    private TextView longPressSpeedValueText;
 
     private final List<GestureRowHolder> rowHolders = new ArrayList<>();
     private final Handler handler = new Handler(Looper.getMainLooper());
+    private boolean updatingSwitches = false;
+
     private final Runnable calibrationTimeoutRunnable = () -> {
         if (LiveKeyEventBus.isCapturingForCalibration()) {
             LiveKeyEventBus.setCalibrationMode(LiveKeyEventBus.CalibrationMode.NONE);
             updateCalibrationStatusText();
-            keyEventLog.setText("Calibration timed out. Tap a calibration button and press a key within 12 seconds.");
+            keyEventLog.setText("> Calibration timed out.\nTap a calibration button and press a key within 12 seconds.");
         }
     };
 
@@ -103,8 +129,12 @@ public class ConfigureActivity extends AppCompatActivity implements LiveKeyEvent
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_configure);
 
-        scrollView = findViewById(R.id.configureScrollView);
-        ViewCompat.setOnApplyWindowInsetsListener(scrollView, (v, insets) -> {
+        WindowInsetsControllerCompat controller =
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        controller.setAppearanceLightStatusBars(false);
+        controller.setAppearanceLightNavigationBars(false);
+
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.configureRoot), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
@@ -114,7 +144,19 @@ public class ConfigureActivity extends AppCompatActivity implements LiveKeyEvent
         audioMonitor = new WiredAudioMonitor(this);
         mediaController = new PulsixMediaController(this);
 
-        calibrationCard = findViewById(R.id.calibrationCard);
+        scrollView = findViewById(R.id.configureScrollView);
+        tabButtonsContainer = findViewById(R.id.tabButtonsContainer);
+        tabCalibrateContainer = findViewById(R.id.tabCalibrateContainer);
+        tabSafetyContainer = findViewById(R.id.tabSafetyContainer);
+
+        tabButtonsPill = findViewById(R.id.tabButtonsPill);
+        tabCalibratePill = findViewById(R.id.tabCalibratePill);
+        tabSafetyPill = findViewById(R.id.tabSafetyPill);
+
+        playCardSection = findViewById(R.id.playCardSection);
+        volUpCardSection = findViewById(R.id.volUpCardSection);
+        volDownCardSection = findViewById(R.id.volDownCardSection);
+
         keyEventLog = findViewById(R.id.keyEventLog);
         calibrationStatusText = findViewById(R.id.calibrationStatusText);
 
@@ -126,15 +168,23 @@ public class ConfigureActivity extends AppCompatActivity implements LiveKeyEvent
         requireWiredSwitch = findViewById(R.id.requireWiredSwitch);
         preserveCallsSwitch = findViewById(R.id.preserveCallsSwitch);
         allowSharedChipSwitch = findViewById(R.id.allowSharedChipSwitch);
-        tapSpeedButton = findViewById(R.id.tapSpeedButton);
-        longPressSpeedButton = findViewById(R.id.longPressSpeedButton);
+        tapSpeedValueText = findViewById(R.id.tapSpeedValueText);
+        longPressSpeedValueText = findViewById(R.id.longPressSpeedValueText);
 
         buildAllGestureRows();
         bindControls();
         refreshAllUi();
 
-        if (getIntent().getBooleanExtra(EXTRA_SCROLL_TO_TESTER, false)) {
-            scrollView.post(() -> scrollView.smoothScrollTo(0, calibrationCard.getTop()));
+        int initialTab = getIntent().getIntExtra(EXTRA_INITIAL_TAB, TAB_BUTTONS);
+        selectTab(initialTab);
+
+        String focusBtnName = getIntent().getStringExtra(EXTRA_FOCUS_BUTTON);
+        if (focusBtnName != null && initialTab == TAB_BUTTONS) {
+            try {
+                LogicalButton target = LogicalButton.valueOf(focusBtnName);
+                scrollToButtonCard(target);
+            } catch (IllegalArgumentException ignored) {
+            }
         }
     }
 
@@ -149,6 +199,40 @@ public class ConfigureActivity extends AppCompatActivity implements LiveKeyEvent
         handler.removeCallbacks(calibrationTimeoutRunnable);
         LiveKeyEventBus.setListener(null);
         super.onStop();
+    }
+
+    private void selectTab(int tab) {
+        tabButtonsContainer.setVisibility(tab == TAB_BUTTONS ? View.VISIBLE : View.GONE);
+        tabCalibrateContainer.setVisibility(tab == TAB_CALIBRATE ? View.VISIBLE : View.GONE);
+        tabSafetyContainer.setVisibility(tab == TAB_SAFETY ? View.VISIBLE : View.GONE);
+
+        styleTabPill(tabButtonsPill, tab == TAB_BUTTONS);
+        styleTabPill(tabCalibratePill, tab == TAB_CALIBRATE);
+        styleTabPill(tabSafetyPill, tab == TAB_SAFETY);
+
+        scrollView.post(() -> scrollView.scrollTo(0, 0));
+    }
+
+    private void styleTabPill(TextView pill, boolean selected) {
+        if (selected) {
+            pill.setBackgroundResource(R.drawable.bg_tab_selected);
+            pill.setTextColor(Color.WHITE);
+        } else {
+            pill.setBackgroundResource(R.drawable.bg_tab_unselected);
+            pill.setTextColor(COLOR_MUTED);
+        }
+    }
+
+    private void scrollToButtonCard(LogicalButton button) {
+        View targetView;
+        if (button == LogicalButton.VOLUME_UP) {
+            targetView = volUpCardSection;
+        } else if (button == LogicalButton.VOLUME_DOWN) {
+            targetView = volDownCardSection;
+        } else {
+            targetView = playCardSection;
+        }
+        scrollView.post(() -> scrollView.smoothScrollTo(0, targetView.getTop()));
     }
 
     private void buildAllGestureRows() {
@@ -195,20 +279,30 @@ public class ConfigureActivity extends AppCompatActivity implements LiveKeyEvent
                 ? (button == LogicalButton.DEDICATED_NEXT ? "Next • " : "Prev • ")
                 : "";
         titleView.setText(prefix + gesture.getLabel());
-        titleView.setTextColor(Color.WHITE);
-        titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        titleView.setTextColor(Color.parseColor("#F8FAFC"));
+        titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+        titleView.setMaxLines(2);
+        titleView.setEllipsize(TextUtils.TruncateAt.END);
+        titleView.setPadding(0, 0, dp(8), 0);
         LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
                 0,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
-                1f
+                0.42f
         );
         titleView.setLayoutParams(titleParams);
 
         TextView valueView = new TextView(this);
-        valueView.setTextColor(Color.parseColor("#8B9AFF"));
-        valueView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        valueView.setTextColor(COLOR_ACCENT);
+        valueView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
         valueView.setGravity(Gravity.END);
-        valueView.setPadding(dp(10), 0, 0, 0);
+        valueView.setMaxLines(2);
+        valueView.setEllipsize(TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams valueParams = new LinearLayout.LayoutParams(
+                0,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                0.58f
+        );
+        valueView.setLayoutParams(valueParams);
 
         row.addView(titleView);
         row.addView(valueView);
@@ -219,6 +313,17 @@ public class ConfigureActivity extends AppCompatActivity implements LiveKeyEvent
     }
 
     private void bindControls() {
+        tabButtonsPill.setOnClickListener(v -> selectTab(TAB_BUTTONS));
+        tabCalibratePill.setOnClickListener(v -> selectTab(TAB_CALIBRATE));
+        tabSafetyPill.setOnClickListener(v -> selectTab(TAB_SAFETY));
+
+        findViewById(R.id.jumpVolUpPill).setOnClickListener(v ->
+                scrollToButtonCard(LogicalButton.VOLUME_UP));
+        findViewById(R.id.jumpPlayPill).setOnClickListener(v ->
+                scrollToButtonCard(LogicalButton.PLAY_PAUSE));
+        findViewById(R.id.jumpVolDownPill).setOnClickListener(v ->
+                scrollToButtonCard(LogicalButton.VOLUME_DOWN));
+
         findViewById(R.id.presetSkipperButton).setOnClickListener(v -> {
             settings.applyMediaSkipperPreset();
             refreshAllUi();
@@ -231,75 +336,73 @@ public class ConfigureActivity extends AppCompatActivity implements LiveKeyEvent
             Toast.makeText(this, "All buttons reset to Phone Normal", Toast.LENGTH_SHORT).show();
         });
 
-        requireWiredSwitch.setOnCheckedChangeListener((btn, checked) ->
-                settings.setRequireWiredConnection(checked)
-        );
-        preserveCallsSwitch.setOnCheckedChangeListener((btn, checked) ->
-                settings.setPreserveDuringCalls(checked)
-        );
+        findViewById(R.id.requireWiredRow).setOnClickListener(v ->
+                requireWiredSwitch.toggle());
+        findViewById(R.id.preserveCallsRow).setOnClickListener(v ->
+                preserveCallsSwitch.toggle());
+        findViewById(R.id.allowSharedChipRow).setOnClickListener(v ->
+                handleSharedFallbackToggle(!allowSharedChipSwitch.isChecked()));
+
+        requireWiredSwitch.setOnCheckedChangeListener((btn, checked) -> {
+            if (!updatingSwitches) {
+                settings.setRequireWiredConnection(checked);
+            }
+        });
+        preserveCallsSwitch.setOnCheckedChangeListener((btn, checked) -> {
+            if (!updatingSwitches) {
+                settings.setPreserveDuringCalls(checked);
+            }
+        });
         allowSharedChipSwitch.setOnCheckedChangeListener((btn, checked) -> {
-            if (checked && btn.isPressed()) {
-                new AlertDialog.Builder(this)
-                        .setTitle("Enable Shared Volume Chip Fallback?")
-                        .setMessage("Only turn this ON if your phone's hardware routes wired headphone Volume buttons and the phone's side Volume buttons through the exact same driver chip.\n\n"
-                                + "When enabled, pressing the phone's side Volume buttons while wired headphones are plugged in will also run your headphone Volume mapping. When headphones are unplugged, phone buttons remain normal.")
-                        .setPositiveButton("Enable Fallback", (d, w) ->
-                                settings.setAllowSharedInternalVolumeDevice(true))
-                        .setNegativeButton("Keep Protected", (d, w) -> {
-                            allowSharedChipSwitch.setChecked(false);
-                            settings.setAllowSharedInternalVolumeDevice(false);
-                        })
-                        .setOnCancelListener(d -> {
-                            allowSharedChipSwitch.setChecked(false);
-                            settings.setAllowSharedInternalVolumeDevice(false);
-                        })
-                        .show();
+            if (updatingSwitches) {
+                return;
+            }
+            if (checked) {
+                // Revert visual toggle until confirmed in dialog.
+                updatingSwitches = true;
+                allowSharedChipSwitch.setChecked(false);
+                updatingSwitches = false;
+                handleSharedFallbackToggle(true);
             } else {
-                settings.setAllowSharedInternalVolumeDevice(checked);
+                settings.setAllowSharedInternalVolumeDevice(false);
             }
         });
 
-        tapSpeedButton.setOnClickListener(v -> showTimingPicker(true));
-        longPressSpeedButton.setOnClickListener(v -> showTimingPicker(false));
+        findViewById(R.id.tapSpeedRow).setOnClickListener(v -> showTimingPicker(true));
+        findViewById(R.id.longPressSpeedRow).setOnClickListener(v -> showTimingPicker(false));
 
         findViewById(R.id.calibrateHeadphoneButton).setOnClickListener(v ->
-                startCalibration(LiveKeyEventBus.CalibrationMode.CAPTURE_HEADPHONE)
-        );
+                startCalibration(LiveKeyEventBus.CalibrationMode.CAPTURE_HEADPHONE));
         findViewById(R.id.protectPhoneVolumeButton).setOnClickListener(v ->
-                startCalibration(LiveKeyEventBus.CalibrationMode.CAPTURE_PHONE_BUILTIN)
-        );
+                startCalibration(LiveKeyEventBus.CalibrationMode.CAPTURE_PHONE_BUILTIN));
         findViewById(R.id.resetCalibrationButton).setOnClickListener(v -> {
             settings.clearCalibration();
             updateCalibrationStatusText();
             Toast.makeText(this, "Device calibration cleared", Toast.LENGTH_SHORT).show();
         });
-        findViewById(R.id.inspectDevicesButton).setOnClickListener(v -> showConnectedDevicesDialog());
+        findViewById(R.id.inspectDevicesButton).setOnClickListener(v ->
+                showConnectedDevicesDialog());
 
         findViewById(R.id.testPlayPauseButton).setOnClickListener(v ->
                 Toast.makeText(this,
                         mediaController.playPause() ? "Play / Pause sent" : "No player active",
-                        Toast.LENGTH_SHORT).show()
-        );
+                        Toast.LENGTH_SHORT).show());
         findViewById(R.id.testNextButton).setOnClickListener(v ->
                 Toast.makeText(this,
                         mediaController.next() ? "Next track sent" : "No player active",
-                        Toast.LENGTH_SHORT).show()
-        );
+                        Toast.LENGTH_SHORT).show());
         findViewById(R.id.testPreviousButton).setOnClickListener(v ->
                 Toast.makeText(this,
                         mediaController.previous() ? "Previous track sent" : "No player active",
-                        Toast.LENGTH_SHORT).show()
-        );
+                        Toast.LENGTH_SHORT).show());
         findViewById(R.id.testRepeatSupportButton).setOnClickListener(v ->
                 new AlertDialog.Builder(this)
                         .setTitle("Music Player Support")
                         .setMessage(mediaController.getRepeatSupportInfo())
                         .setPositiveButton("OK", null)
-                        .show()
-        );
+                        .show());
         findViewById(R.id.mediaAccessButton).setOnClickListener(v ->
-                startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-        );
+                startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)));
         findViewById(R.id.viewLogsButton).setOnClickListener(v -> showDiagnosticLogs());
 
         findViewById(R.id.saveButton).setOnClickListener(v -> {
@@ -307,6 +410,33 @@ public class ConfigureActivity extends AppCompatActivity implements LiveKeyEvent
             finish();
         });
         findViewById(R.id.backButton).setOnClickListener(v -> finish());
+    }
+
+    private void handleSharedFallbackToggle(boolean enableRequested) {
+        if (!enableRequested) {
+            updatingSwitches = true;
+            allowSharedChipSwitch.setChecked(false);
+            updatingSwitches = false;
+            settings.setAllowSharedInternalVolumeDevice(false);
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("Enable Shared Volume Chip Fallback?")
+                .setMessage("Only turn this ON if your phone's hardware routes wired headphone Volume buttons and the phone's side Volume buttons through the exact same driver chip.\n\n"
+                        + "When enabled, pressing the phone's side Volume buttons while wired headphones are plugged in will also run your headphone Volume mapping. When headphones are unplugged, phone buttons stay normal.")
+                .setPositiveButton("Enable Fallback", (d, w) -> {
+                    updatingSwitches = true;
+                    allowSharedChipSwitch.setChecked(true);
+                    updatingSwitches = false;
+                    settings.setAllowSharedInternalVolumeDevice(true);
+                })
+                .setNegativeButton("Keep Protected", (d, w) -> {
+                    updatingSwitches = true;
+                    allowSharedChipSwitch.setChecked(false);
+                    updatingSwitches = false;
+                    settings.setAllowSharedInternalVolumeDevice(false);
+                })
+                .show();
     }
 
     private void refreshAllUi() {
@@ -320,20 +450,22 @@ public class ConfigureActivity extends AppCompatActivity implements LiveKeyEvent
             }
             holder.valueView.setText(label + "  ▾");
             if (action == ButtonAction.NONE) {
-                holder.valueView.setTextColor(Color.parseColor("#7E879D"));
+                holder.valueView.setTextColor(COLOR_DIM);
             } else if (action == ButtonAction.SYSTEM_DEFAULT) {
-                holder.valueView.setTextColor(Color.parseColor("#4ADE80"));
+                holder.valueView.setTextColor(COLOR_MINT);
             } else {
-                holder.valueView.setTextColor(Color.parseColor("#8B9AFF"));
+                holder.valueView.setTextColor(COLOR_ACCENT);
             }
         }
 
+        updatingSwitches = true;
         requireWiredSwitch.setChecked(settings.isRequireWiredConnection());
         preserveCallsSwitch.setChecked(settings.isPreserveDuringCalls());
         allowSharedChipSwitch.setChecked(settings.isAllowSharedInternalVolumeDevice());
+        updatingSwitches = false;
 
-        tapSpeedButton.setText("Tap Speed: " + settings.getDoubleTapWindowMs() + "ms");
-        longPressSpeedButton.setText("Long Press: " + settings.getLongPressTimeMs() + "ms");
+        tapSpeedValueText.setText(settings.getDoubleTapWindowMs() + " ms  ▾");
+        longPressSpeedValueText.setText(settings.getLongPressTimeMs() + " ms  ▾");
         updateCalibrationStatusText();
     }
 
@@ -341,12 +473,12 @@ public class ConfigureActivity extends AppCompatActivity implements LiveKeyEvent
         LiveKeyEventBus.CalibrationMode active = LiveKeyEventBus.getCalibrationMode();
         if (active == LiveKeyEventBus.CalibrationMode.CAPTURE_HEADPHONE) {
             calibrationStatusText.setText("WAITING: Press ANY button on your WIRED HEADPHONE now...");
-            calibrationStatusText.setTextColor(Color.parseColor("#FBBF24"));
+            calibrationStatusText.setTextColor(COLOR_AMBER);
             return;
         }
         if (active == LiveKeyEventBus.CalibrationMode.CAPTURE_PHONE_BUILTIN) {
             calibrationStatusText.setText("WAITING: Press your PHONE'S OWN SIDE VOLUME button now...");
-            calibrationStatusText.setTextColor(Color.parseColor("#FBBF24"));
+            calibrationStatusText.setTextColor(COLOR_AMBER);
             return;
         }
 
@@ -354,11 +486,11 @@ public class ConfigureActivity extends AppCompatActivity implements LiveKeyEvent
         int protectedPhone = settings.getBlockedPhoneDescriptors().size();
         if (headsets == 0 && protectedPhone == 0) {
             calibrationStatusText.setText("Auto-detection active (works out of the box on 3.5mm & USB-C)");
-            calibrationStatusText.setTextColor(Color.parseColor("#4ADE80"));
+            calibrationStatusText.setTextColor(COLOR_MINT);
         } else {
             calibrationStatusText.setText("Calibrated: " + headsets + " wired headphone(s), "
                     + protectedPhone + " protected phone button(s)");
-            calibrationStatusText.setTextColor(Color.parseColor("#4ADE80"));
+            calibrationStatusText.setTextColor(COLOR_MINT);
         }
     }
 
@@ -367,9 +499,9 @@ public class ConfigureActivity extends AppCompatActivity implements LiveKeyEvent
         LiveKeyEventBus.setCalibrationMode(mode);
         updateCalibrationStatusText();
         if (mode == LiveKeyEventBus.CalibrationMode.CAPTURE_HEADPHONE) {
-            keyEventLog.setText("CALIBRATING HEADPHONE...\nPress Play/Pause, Vol+, or Vol- on your wired headphones now.");
+            keyEventLog.setText("> CALIBRATING HEADPHONE...\nPress Play/Pause, Vol+, or Vol- on your wired headphones now.");
         } else {
-            keyEventLog.setText("PROTECTING PHONE VOLUME...\nPress the physical Volume Up or Down button on the side of your phone.");
+            keyEventLog.setText("> PROTECTING PHONE VOLUME...\nPress the physical Volume Up or Down button on the side of your phone.");
         }
         handler.postDelayed(calibrationTimeoutRunnable, 12000L);
     }
@@ -577,16 +709,16 @@ public class ConfigureActivity extends AppCompatActivity implements LiveKeyEvent
         boolean hook = event.device != null && event.device.hasHeadsetHookKey;
 
         StringBuilder sb = new StringBuilder();
-        sb.append(HeadphoneDeviceClassifier.describeKeyCode(event.keyCode));
+        sb.append("> ").append(HeadphoneDeviceClassifier.describeKeyCode(event.keyCode));
         if (event.triggeredGesture != null && event.triggeredAction != null) {
             sb.append(" • ").append(event.triggeredGesture.getLabel())
-                    .append("\nAction: ").append(event.triggeredAction.getLabel());
+                    .append("\n> Action: ").append(event.triggeredAction.getLabel());
         } else {
-            sb.append("\nDecision: ").append(event.classification.decision);
+            sb.append("\n> Verdict: ").append(event.classification.decision);
         }
-        sb.append("\nDevice: ").append(devName)
+        sb.append("\n> Device: ").append(devName)
                 .append(" (ext=").append(ext).append(", hook=").append(hook).append(")")
-                .append("\n").append(event.classification.reason);
+                .append("\n> ").append(event.classification.reason);
 
         keyEventLog.setText(sb.toString());
     }
@@ -599,29 +731,25 @@ public class ConfigureActivity extends AppCompatActivity implements LiveKeyEvent
     ) {
         handler.removeCallbacks(calibrationTimeoutRunnable);
         if (device == null || device.descriptor.isEmpty()) {
-            keyEventLog.setText("Could not read a unique hardware descriptor for this button.");
+            keyEventLog.setText("> Could not read a unique hardware descriptor for this button.");
             updateCalibrationStatusText();
             return;
         }
 
         if (mode == LiveKeyEventBus.CalibrationMode.CAPTURE_HEADPHONE) {
             settings.registerCalibratedHeadset(device.descriptor, device.name);
-            keyEventLog.setText("SAVED WIRED HEADPHONE:\n" + device.name
-                    + "\n(" + HeadphoneDeviceClassifier.describeKeyCode(keyCode) + ")");
+            keyEventLog.setText("> SAVED WIRED HEADPHONE:\n> " + device.name
+                    + "\n> Key: " + HeadphoneDeviceClassifier.describeKeyCode(keyCode));
             Toast.makeText(this, "Wired headphone calibrated: " + device.name, Toast.LENGTH_SHORT).show();
         } else if (mode == LiveKeyEventBus.CalibrationMode.CAPTURE_PHONE_BUILTIN) {
             settings.registerBlockedPhoneDevice(device.descriptor, device.name);
-            keyEventLog.setText("PROTECTED PHONE BUTTON:\n" + device.name
-                    + "\nPulsix will NEVER remap buttons from this hardware chip.");
+            keyEventLog.setText("> PROTECTED PHONE BUTTON:\n> " + device.name
+                    + "\n> Pulsix will NEVER remap buttons from this hardware chip.");
             Toast.makeText(this, "Phone buttons locked & protected", Toast.LENGTH_SHORT).show();
         }
         updateCalibrationStatusText();
     }
 
-    /**
-     * Fallback key inspector when the Accessibility Service is not enabled yet, so users
-     * can test and calibrate their wired headphone buttons even before enabling the service.
-     */
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         int keyCode = event.getKeyCode();
